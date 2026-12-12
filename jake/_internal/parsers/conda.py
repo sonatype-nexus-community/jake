@@ -21,7 +21,9 @@ class CondaListExplicitParser(BaseJakeParser):
                 continue
             basename = line.split('/')[-1]
             basename = _EXT_RE.sub('', basename)
-            parts = basename.split('-')
+            # Conda archive names are <name>-<version>-<build>. The name may itself contain '-'
+            # (e.g. scikit-learn, ca-certificates), but the version and build never do, so split from the right.
+            parts = basename.rsplit('-', 2)
             if len(parts) >= 2:
                 name, version = parts[0], parts[1]
                 purl = PackageURL('conda', None, name.lower(), version)
